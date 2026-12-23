@@ -48,12 +48,22 @@ export default function UserProvider({ children }) {
     localStorage.setItem("selectedUserId", id);
   }
 
+  // Called after a profile is saved, so the new name appears everywhere.
+  function updateUser(updatedUser) {
+    setUsers((current) =>
+      current.map((user) =>
+        user.id === updatedUser.id ? { ...user, ...updatedUser } : user
+      )
+    );
+  }
+
   return (
     <UserContext.Provider
       value={{
         users,
         currentUser,
         switchUser,
+        updateUser,
         loading,
         error
       }}

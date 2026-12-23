@@ -1,0 +1,96 @@
+.products-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.product-card {
+  width: 250px;
+  border: 1px solid lightgray;
+  border-radius: 10px;
+  padding: 15px;
+  background-color: white;
+  text-align: center;
+}
+
+.product-card img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.product-card h3 {
+  color: darkgreen;
+}
+
+.product-card p {
+  color: #555;
+  font-size: 14px;
+}
+
+.discount {
+  color: red;
+  font-weight: bold;
+}
+
+.price del {
+  color: gray;
+  margin-right: 10px;
+}
+
+.price strong {
+  color: green;
+  font-size: 20px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 25px;
+}
+
+.filters input,
+.filters select {
+  padding: 10px;
+  border: 1px solid green;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.filters input {
+  width: 140px;
+}
+
+.filters button,
+.pagination button {
+  background-color: darkgreen;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.filters button:hover,
+.pagination button:hover {
+  background-color: green;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin: 30px;
+}
+
+.pagination button:disabled {
+  background-color: lightgray;
+  cursor: not-allowed;
+}
+
+.pagination span {
+  font-weight: bold;
+}

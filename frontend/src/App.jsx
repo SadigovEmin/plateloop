@@ -1,5 +1,12 @@
 import { useContext } from "react";
+import { Routes, Route } from "react-router-dom";
 import { UserContext } from "./context/UserContext";
+
+import Home from "./pages/Home";
+import Favorites from "./pages/Favorites";
+import Dashboard from "./pages/Dashboard";
+import NotFound from "./pages/NotFound";
+import Navbar from "./components/Navbar";
 
 function App() {
   const {
@@ -16,6 +23,7 @@ function App() {
   return (
     <div>
       <h1>PlateLoop</h1>
+      <Navbar />
 
       <h2>Select Account</h2>
 
@@ -43,6 +51,13 @@ function App() {
       )}
 
       <p>Total users: {users.length}</p>
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/favorites" element={<Favorites />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
     </div>
   );
 }

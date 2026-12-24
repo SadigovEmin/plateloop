@@ -6,6 +6,7 @@ import Home from "./pages/Home";
 import Favorites from "./pages/Favorites";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
+import PublicProfile from "./pages/PublicProfile";
 import NotFound from "./pages/NotFound";
 import Navbar from "./components/Navbar";
 
@@ -58,6 +59,7 @@ function App() {
         <Route path="/favorites" element={<Favorites />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/users/:userId" element={<PublicProfile />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>

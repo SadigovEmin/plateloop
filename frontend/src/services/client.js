@@ -36,3 +36,24 @@ export async function apiRequest(path, { method = "GET", body, userId } = {}) {
 
   return result;
 }
+
+// The API returns lists page by page, so we keep asking until the last page.
+export async function getAllPages(path, userId) {
+  const separator = path.includes("?") ? "&" : "?";
+  const items = [];
+  let page = 1;
+  let hasNextPage = true;
+
+  while (hasNextPage) {
+    const result = await apiRequest(
+      `${path}${separator}limit=100&page=${page}`,
+      { userId }
+    );
+
+    items.push(...result.data);
+    hasNextPage = result.pagination.hasNextPage;
+    page++;
+  }
+
+  return items;
+}

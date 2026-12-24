@@ -14,3 +14,8 @@ export async function updateMyProfile(userId, changes) {
 
   return result.data;
 }
+
+export async function getPublicProfile(id) {
+  const result = await apiRequest(`/users/${encodeURIComponent(id)}`);
+  return result.data;
+}

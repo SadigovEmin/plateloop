@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
 import { getMyProfile, updateMyProfile } from "../services/profileApi";
 import ProfileDetails from "../components/ProfileDetails";
@@ -67,6 +68,9 @@ function MyProfile({ userId }) {
 
       <div className="actions">
         <button className="btn" onClick={startEditing}>Edit profile</button>
+        <Link className="btn btn-secondary" to={`/users/${userId}`}>
+          See public profile
+        </Link>
       </div>
     </>
   );

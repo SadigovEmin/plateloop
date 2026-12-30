@@ -11,6 +11,7 @@ function Navbar() {
       <NavLink to="/">Home</NavLink>
       <NavLink to="/favorites">Favorites</NavLink>
       <NavLink to="/dashboard">Dashboard</NavLink>
+      {currentUser && <NavLink to="/transactions">Transactions</NavLink>}
       {currentUser && <NavLink to="/profile">Profile</NavLink>}
     </nav>
   );

@@ -5,6 +5,7 @@ import { UserContext } from "./context/UserContext";
 import Home from "./pages/Home";
 import Favorites from "./pages/Favorites";
 import Dashboard from "./pages/Dashboard";
+import Transactions from "./pages/Transactions";
 import Profile from "./pages/Profile";
 import PublicProfile from "./pages/PublicProfile";
 import NotFound from "./pages/NotFound";
@@ -58,6 +59,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/favorites" element={<Favorites />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/transactions" element={<Transactions />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/users/:userId" element={<PublicProfile />} />
         <Route path="*" element={<NotFound />} />

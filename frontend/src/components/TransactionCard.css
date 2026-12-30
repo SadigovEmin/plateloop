@@ -1,0 +1,174 @@
+.tx-card {
+  background: var(--surface, #1b2028);
+  border: 1px solid var(--border, #2e3744);
+  border-radius: 10px;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+
+.tx-card:hover {
+  border-color: #4b5563;
+}
+
+.tx-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.tx-card-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.tx-card-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.tx-card-id {
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: var(--muted, #9ca3af);
+}
+
+.tx-card-title {
+  margin: 0;
+  font-size: 1.12rem;
+  color: var(--text, #f3f4f6);
+}
+
+.tx-role-badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tx-role-consumer {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
+.tx-role-provider {
+  background: rgba(168, 85, 247, 0.18);
+  color: #d8b4fe;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+}
+
+.tx-status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tx-status-pending {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.tx-status-confirmed {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.tx-status-completed {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.tx-status-cancelled {
+  background: rgba(156, 163, 175, 0.18);
+  color: #d1d5db;
+  border: 1px solid rgba(156, 163, 175, 0.4);
+}
+
+.tx-status-expired,
+.tx-status-no_show {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.tx-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.tx-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.45rem 1.25rem;
+}
+
+.tx-detail-item {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text, #e5e7eb);
+}
+
+.tx-detail-label {
+  color: var(--muted, #9ca3af);
+  font-weight: 500;
+}
+
+.tx-savings-tag {
+  color: #86efac;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.tx-card-note,
+.tx-card-reason {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 3px solid #4b5563;
+}
+
+.tx-card-reason {
+  border-left-color: #ef4444;
+}
+
+.tx-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border, #2e3744);
+}
+
+.tx-details-link {
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.tx-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}

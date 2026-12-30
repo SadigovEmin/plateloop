@@ -1,0 +1,118 @@
+.transactions-page {
+  max-width: 960px;
+  margin: 1.5rem auto 3rem;
+  padding: 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.transactions-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  text-align: left;
+}
+
+.transactions-header h1 {
+  margin: 0 0 0.25rem;
+}
+
+.transactions-subtitle {
+  margin: 0;
+  color: var(--muted, #9ca3af);
+  font-size: 0.95rem;
+}
+
+.transactions-summary-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.85rem;
+}
+
+.tx-stat-box {
+  background: var(--surface, #1b2028);
+  border: 1px solid var(--border, #2e3744);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: left;
+}
+
+.tx-stat-label {
+  font-size: 0.8rem;
+  color: var(--muted, #9ca3af);
+}
+
+.tx-stat-value {
+  font-size: 1.25rem;
+  color: var(--text, #f3f4f6);
+}
+
+.tx-stat-savings {
+  color: #86efac;
+}
+
+.transactions-role-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.tx-role-tab {
+  background: var(--surface, #1b2028);
+  color: var(--text, #e5e7eb);
+  border: 1px solid var(--border, #2e3744);
+  border-radius: 8px;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tx-role-tab:hover {
+  border-color: #4b5563;
+}
+
+.tx-role-tab.active {
+  background: #2e7d32;
+  border-color: #2e7d32;
+  color: #ffffff;
+}
+
+.transactions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tx-state-text {
+  color: var(--muted, #9ca3af);
+  padding: 1rem 0;
+}
+
+.tx-empty-state {
+  background: var(--surface, #1b2028);
+  border: 1px solid var(--border, #2e3744);
+  border-radius: 10px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.tx-empty-state h3 {
+  margin: 0;
+}
+
+.tx-empty-state p {
+  margin: 0 0 0.5rem;
+  color: var(--muted, #9ca3af);
+  max-width: 460px;
+}

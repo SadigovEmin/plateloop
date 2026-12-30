@@ -1,0 +1,76 @@
+.reservation-card {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: var(--bg, #ffffff);
+  text-align: left;
+}
+
+.reservation-card h3 {
+  margin: 0 0 12px;
+}
+
+.reservation-meta {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--code-bg, #f8fafc);
+  font-size: 15px;
+}
+
+.reservation-meta p {
+  margin: 0;
+}
+
+.reservation-price-box {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--green, #14532d);
+  border-radius: 6px;
+  background: var(--green-soft, #dcfce7);
+}
+
+.reservation-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.reservation-savings {
+  color: var(--green, #14532d);
+  font-weight: 600;
+}
+
+.reservation-summary h4 {
+  margin: 0 0 12px;
+}
+
+.reservation-summary-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: var(--code-bg, #f8fafc);
+}
+
+.reservation-summary-list div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reservation-summary-list dt {
+  font-weight: 600;
+}
+
+.reservation-summary-list dd {
+  margin: 0;
+}

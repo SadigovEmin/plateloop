@@ -7,6 +7,21 @@ import TransactionCard from "../components/TransactionCard";
 import Message from "../components/Message";
 import "./Transactions.css";
 
+function getTransactionSavingsKopeks(tx) {
+  if (typeof tx.savings === "number") {
+    return Math.max(0, tx.savings);
+  }
+
+  if (
+    typeof tx.originalTotalPrice === "number" &&
+    typeof tx.totalPrice === "number"
+  ) {
+    return Math.max(0, tx.originalTotalPrice - tx.totalPrice);
+  }
+
+  return 0;
+}
+
 function TransactionsContent({ currentUser }) {
   const roles = currentUser.roles || [];
   const hasConsumerRole = roles.includes("consumer");
@@ -20,7 +35,10 @@ function TransactionsContent({ currentUser }) {
   });
 
   const activeCount = transactions.filter(
-    (tx) => tx.status === "pending" || tx.status === "confirmed"
+    (tx) =>
+      tx.status === "pending" ||
+      tx.status === "confirmed" ||
+      tx.status === "in_progress"
   ).length;
 
   const completedCount = transactions.filter(
@@ -28,8 +46,8 @@ function TransactionsContent({ currentUser }) {
   ).length;
 
   const totalSavedKopeks = transactions.reduce((sum, tx) => {
-    if (tx.consumerId === currentUser.id && typeof tx.savings === "number") {
-      return sum + tx.savings;
+    if (tx.consumerId === currentUser.id && tx.status === "completed") {
+      return sum + getTransactionSavingsKopeks(tx);
     }
     return sum;
   }, 0);
@@ -64,7 +82,7 @@ function TransactionsContent({ currentUser }) {
           <strong className="tx-stat-value">{transactions.length}</strong>
         </div>
         <div className="tx-stat-box">
-          <span className="tx-stat-label">Active (Pending / Confirmed)</span>
+          <span className="tx-stat-label">Active Reservations</span>
           <strong className="tx-stat-value">{activeCount}</strong>
         </div>
         <div className="tx-stat-box">
@@ -73,7 +91,9 @@ function TransactionsContent({ currentUser }) {
         </div>
         {hasConsumerRole && (
           <div className="tx-stat-box">
-            <span className="tx-stat-label">Total Food Rescue Savings</span>
+            <span className="tx-stat-label">
+              Actual Savings (Completed)
+            </span>
             <strong className="tx-stat-value tx-stat-savings">
               {formatPriceAZN(totalSavedKopeks)}
             </strong>

@@ -40,9 +40,11 @@ function formatWindowRange(startAt, endAt) {
   return `${datePart}, ${startTime} – ${endTime}`;
 }
 
-function ReservationForm({ listing, onReservationCreated }) {
-  const { currentUser } = useContext(UserContext);
-
+function ReservationFormContent({
+  listing,
+  currentUser,
+  onReservationCreated
+}) {
   const [availabilityState, setAvailabilityState] = useState({
     listingId: "",
     periods: [],
@@ -59,13 +61,9 @@ function ReservationForm({ listing, onReservationCreated }) {
   const [submitError, setSubmitError] = useState("");
   const [confirmedTransaction, setConfirmedTransaction] = useState(null);
 
-  const listingId = listing?.id || "";
+  const listingId = listing.id;
 
   useEffect(() => {
-    if (!listingId) {
-      return;
-    }
-
     let ignore = false;
 
     async function fetchAvailability() {
@@ -96,15 +94,10 @@ function ReservationForm({ listing, onReservationCreated }) {
     };
   }, [listingId, refreshTrigger]);
 
-  if (!listing) {
-    return null;
-  }
-
   const loadingAvailability = availabilityState.listingId !== listingId;
   const periods = loadingAvailability ? [] : availabilityState.periods;
   const availabilityError = loadingAvailability ? null : availabilityState.error;
 
-  // FoodRescue listings have one pickup window per batch; pick an active window first if multiple exist.
   const activePeriod =
     periods.find((period) => period.status === "active") || periods[0] || null;
 
@@ -249,8 +242,8 @@ function ReservationForm({ listing, onReservationCreated }) {
     if (!isListingActive) {
       return (
         <Message type="info">
-          This listing is currently {listing.status} and cannot receive new
-          reservations.
+          This listing is currently {listing.status || "unavailable"} and cannot
+          receive new reservations.
         </Message>
       );
     }
@@ -450,6 +443,25 @@ function ReservationForm({ listing, onReservationCreated }) {
 
       {renderContent()}
     </section>
+  );
+}
+
+function ReservationForm({ listing, onReservationCreated }) {
+  const { currentUser } = useContext(UserContext);
+
+  if (!listing || typeof listing !== "object" || !listing.id) {
+    return null;
+  }
+
+  const resetKey = `${listing.id}-${currentUser?.id || "guest"}`;
+
+  return (
+    <ReservationFormContent
+      key={resetKey}
+      listing={listing}
+      currentUser={currentUser}
+      onReservationCreated={onReservationCreated}
+    />
   );
 }
 

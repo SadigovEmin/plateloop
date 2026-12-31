@@ -45,3 +45,22 @@
 .listing-details a:hover {
   background-color: #166534;
 }
+.details-favorite {
+  background-color: white;
+  color: #14532d;
+  border: 1px solid #14532d;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  margin: 12px;
+}
+
+.details-favorite:hover {
+  background-color: #dcfce7;
+}
+
+.details-favorite:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

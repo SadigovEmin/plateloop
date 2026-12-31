@@ -1,12 +1,17 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { getProductById, API_URL } from "../services/api";
 import { getPublicProfile } from "../services/profileApi";
+import { UserContext } from "../context/UserContext";
+import useFavorites from "../hooks/useFavorites";
 import ReservationForm from "../components/ReservationForm";
 import "./ListingDetails.css";
 
 function ListingDetails() {
   const { id } = useParams();
+
+  const { currentUser } = useContext(UserContext);
+  const { toggleFavorite, isFavorite } = useFavorites();
 
   const [product, setProduct] = useState(null);
   const [provider, setProvider] = useState(null);
@@ -71,6 +76,7 @@ function ListingDetails() {
 
   const attributes = product.attributes || {};
   const originalPrice = attributes.originalPrice;
+  const favorite = isFavorite(product.id);
 
   const discount = originalPrice
     ? Math.round(
@@ -96,6 +102,18 @@ function ListingDetails() {
         )}
 
         <p>{product.description}</p>
+
+        <button
+          type="button"
+          className="details-favorite"
+          disabled={!currentUser}
+          aria-pressed={favorite}
+          onClick={() => toggleFavorite(product)}
+        >
+          {favorite
+            ? "❤️ Remove from Favorites"
+            : "🤍 Add to Favorites"}
+        </button>
 
         <h2>Business Information</h2>
 

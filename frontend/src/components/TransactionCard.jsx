@@ -5,11 +5,16 @@ import "./TransactionCard.css";
 const STATUS_LABELS = {
   pending: "Pending",
   confirmed: "Confirmed",
+  in_progress: "Ready for Pickup",
   completed: "Completed",
+  withdrawn: "Withdrawn",
+  rejected: "Rejected",
   cancelled: "Cancelled",
   expired: "Expired",
   no_show: "No-Show"
 };
+
+const ACTIVE_STATUSES = new Set(["pending", "confirmed", "in_progress"]);
 
 function formatDateTime(isoString) {
   if (!isoString) {
@@ -59,6 +64,25 @@ function formatPickupWindow(availability) {
   return `${datePart}, ${startTime} – ${endTime}`;
 }
 
+function isPickupWindowOverdue(transaction) {
+  const statusKey = (transaction?.status || "").toLowerCase();
+  if (!ACTIVE_STATUSES.has(statusKey)) {
+    return false;
+  }
+
+  const endAt = transaction?.availability?.endAt;
+  if (!endAt) {
+    return false;
+  }
+
+  const endTimestamp = new Date(endAt).getTime();
+  if (Number.isNaN(endTimestamp)) {
+    return false;
+  }
+
+  return Date.now() >= endTimestamp;
+}
+
 function TransactionCard({ transaction, currentUserId, actions = null }) {
   if (!transaction) {
     return null;
@@ -69,6 +93,7 @@ function TransactionCard({ transaction, currentUserId, actions = null }) {
 
   const statusKey = (transaction.status || "pending").toLowerCase();
   const statusLabel = STATUS_LABELS[statusKey] || transaction.status;
+  const isOverdue = isPickupWindowOverdue(transaction);
 
   const listingTitle =
     transaction.listing?.title ||
@@ -99,7 +124,7 @@ function TransactionCard({ transaction, currentUserId, actions = null }) {
 
   return (
     <article
-      className="tx-card"
+      className={`tx-card ${isOverdue ? "tx-card-overdue" : ""}`}
       aria-labelledby={`tx-title-${transaction.id}`}
     >
       <header className="tx-card-header">
@@ -115,6 +140,9 @@ function TransactionCard({ transaction, currentUserId, actions = null }) {
               <span className="tx-role-badge tx-role-provider">
                 Incoming Order
               </span>
+            )}
+            {isOverdue && (
+              <span className="tx-overdue-badge">Pickup Window Ended</span>
             )}
           </div>
           <h3 id={`tx-title-${transaction.id}`} className="tx-card-title">
@@ -190,9 +218,23 @@ function TransactionCard({ transaction, currentUserId, actions = null }) {
           )}
         </div>
 
+        {isOverdue && isProviderView && statusKey === "in_progress" && (
+          <p className="tx-card-overdue-hint">
+            The pickup window has ended. Confirm if the customer collected the
+            food, or cancel with a reason if uncollected.
+          </p>
+        )}
+
         {pickupNote && (
           <p className="tx-card-note">
             <span className="tx-detail-label">Pickup Note:</span> {pickupNote}
+          </p>
+        )}
+
+        {transaction.rejectionReason && (
+          <p className="tx-card-reason">
+            <span className="tx-detail-label">Rejection Reason:</span>{" "}
+            {transaction.rejectionReason}
           </p>
         )}
 

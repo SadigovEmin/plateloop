@@ -1,0 +1,90 @@
+.tx-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.tx-modal {
+  background: var(--surface, #1b2028);
+  border: 1px solid var(--border, #2e3744);
+  border-radius: 12px;
+  max-width: 480px;
+  width: 100%;
+  padding: 1.35rem;
+  text-align: left;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.tx-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tx-modal-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.tx-modal-close {
+  background: transparent;
+  border: none;
+  color: var(--muted, #9ca3af);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.15rem 0.4rem;
+}
+
+.tx-modal-close:hover:not(:disabled) {
+  color: var(--text, #f3f4f6);
+}
+
+.tx-modal-description {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted, #d1d5db);
+  line-height: 1.45;
+}
+
+.tx-modal-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.tx-modal-preset-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tx-preset-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border, #2e3744);
+  color: var(--text, #e5e7eb);
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.tx-preset-chip:hover:not(:disabled) {
+  border-color: #6b7280;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tx-modal-actions {
+  justify-content: flex-end;
+  margin-top: 0.35rem;
+}

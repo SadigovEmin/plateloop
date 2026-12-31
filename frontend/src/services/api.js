@@ -90,3 +90,17 @@ export async function getCategories() {
 
   return result.data;
 }
+
+export async function getProductById(id) {
+  const response = await fetch(
+    `${API_URL}/listings/${encodeURIComponent(id)}`
+  );
+
+  if (!response.ok) {
+    throw new Error("Product not found");
+  }
+
+  const result = await response.json();
+
+  return result.data;
+}

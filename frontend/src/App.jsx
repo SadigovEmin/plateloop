@@ -8,6 +8,7 @@ import Dashboard from "./pages/Dashboard";
 import Transactions from "./pages/Transactions";
 import Profile from "./pages/Profile";
 import PublicProfile from "./pages/PublicProfile";
+import ListingDetails from "./pages/ListingDetails";
 import NotFound from "./pages/NotFound";
 import Navbar from "./components/Navbar";
 
@@ -57,6 +58,7 @@ function App() {
 
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/listings/:id" element={<ListingDetails />} />
         <Route path="/favorites" element={<Favorites />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/transactions" element={<Transactions />} />

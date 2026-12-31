@@ -1,0 +1,47 @@
+.listing-details {
+  max-width: 700px;
+  margin: 30px auto;
+  padding: 25px;
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.listing-details h1 {
+  color: #14532d;
+  font-size: 30px;
+  margin: 20px 0;
+}
+
+.listing-details h2 {
+  color: #14532d;
+  margin: 20px 0;
+}
+
+.listing-details img {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+.listing-details p {
+  color: #333;
+  font-size: 16px;
+  margin: 10px 0;
+}
+
+.listing-details a {
+  display: inline-block;
+  background-color: #14532d;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.listing-details a:hover {
+  background-color: #166534;
+}

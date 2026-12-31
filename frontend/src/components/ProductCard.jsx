@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import "./ProductCard.css";
 
 function ProductCard({ product }) {
@@ -9,8 +10,11 @@ function ProductCard({ product }) {
   );
 
   return (
-    <div className="product-card">
-
+    <Link
+      to={`/listings/${product.id}`}
+      className="product-card"
+      style={{ textDecoration: "none", color: "inherit" }}
+    >
       <img
         src={`http://127.0.0.1:3001${product.images[0]}`}
         alt={product.title}
@@ -38,8 +42,7 @@ function ProductCard({ product }) {
           ? "Sold Out"
           : "Available"}
       </p>
-
-    </div>
+    </Link>
   );
 }
 

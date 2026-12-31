@@ -4,8 +4,18 @@ import { UserContext } from "../context/UserContext";
 import { useTransactions } from "../hooks/useTransactions";
 import { formatPriceAZN } from "../utils/pricing";
 import TransactionCard from "../components/TransactionCard";
+import TransactionActions from "../components/TransactionActions";
 import Message from "../components/Message";
 import "./Transactions.css";
+
+const TRANSITION_SUCCESS_LABELS = {
+  confirmed: "Reservation confirmed and package stock reserved.",
+  rejected: "Reservation request rejected.",
+  withdrawn: "Reservation request withdrawn.",
+  in_progress: "Order marked as ready for pickup.",
+  completed: "Food collection completed.",
+  cancelled: "Reservation cancelled and available capacity updated."
+};
 
 function getTransactionSavingsKopeks(tx) {
   if (typeof tx.savings === "number") {
@@ -29,6 +39,7 @@ function TransactionsContent({ currentUser }) {
   const hasDualRoles = hasConsumerRole && hasProviderRole;
 
   const [roleFilter, setRoleFilter] = useState("all");
+  const [feedback, setFeedback] = useState(null);
 
   const { transactions, loading, error, refetch } = useTransactions({
     role: roleFilter
@@ -52,6 +63,26 @@ function TransactionsContent({ currentUser }) {
     return sum;
   }, 0);
 
+  function handleTransitionSuccess(updatedTransaction, nextStatus) {
+    const label =
+      TRANSITION_SUCCESS_LABELS[nextStatus] ||
+      `Status updated to ${nextStatus}.`;
+
+    setFeedback({
+      type: "success",
+      text: `#${updatedTransaction.id}: ${label}`
+    });
+    refetch();
+  }
+
+  function handleTransitionError(errorMessage, transaction) {
+    setFeedback({
+      type: "error",
+      text: `#${transaction.id}: ${errorMessage}`
+    });
+    refetch();
+  }
+
   return (
     <div className="transactions-page">
       <header className="transactions-header">
@@ -66,12 +97,31 @@ function TransactionsContent({ currentUser }) {
         <button
           type="button"
           className="btn btn-secondary"
-          onClick={refetch}
+          onClick={() => {
+            setFeedback(null);
+            refetch();
+          }}
           disabled={loading}
         >
           {loading ? "Refreshing..." : "Refresh"}
         </button>
       </header>
+
+      {feedback && (
+        <Message type={feedback.type}>
+          <div className="tx-feedback-row">
+            <span>{feedback.text}</span>
+            <button
+              type="button"
+              className="tx-feedback-dismiss"
+              onClick={() => setFeedback(null)}
+              aria-label="Dismiss notification"
+            >
+              Dismiss
+            </button>
+          </div>
+        </Message>
+      )}
 
       <section
         className="transactions-summary-bar"
@@ -175,6 +225,14 @@ function TransactionsContent({ currentUser }) {
               key={transaction.id}
               transaction={transaction}
               currentUserId={currentUser.id}
+              actions={
+                <TransactionActions
+                  transaction={transaction}
+                  currentUserId={currentUser.id}
+                  onTransitionSuccess={handleTransitionSuccess}
+                  onTransitionError={handleTransitionError}
+                />
+              }
             />
           ))}
         </div>

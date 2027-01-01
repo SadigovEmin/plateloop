@@ -27,6 +27,30 @@ const STATUS_LABELS = {
 
 const ACTIVE_STATUSES = new Set(["pending", "confirmed", "in_progress"]);
 
+function getPickupWindowBounds(transaction) {
+  const snapshot = transaction?.listingSnapshot || {};
+  const snapshotAttrs = snapshot.attributes || {};
+  const availability = transaction?.availability || snapshot.availability || {};
+
+  const startAt =
+    snapshot.pickupStart ||
+    snapshot.pickupWindowStart ||
+    snapshot.startAt ||
+    snapshotAttrs.pickupStart ||
+    availability.startAt ||
+    null;
+
+  const endAt =
+    snapshot.pickupEnd ||
+    snapshot.pickupWindowEnd ||
+    snapshot.endAt ||
+    snapshotAttrs.pickupEnd ||
+    availability.endAt ||
+    null;
+
+  return { startAt, endAt };
+}
+
 function formatDateTime(isoString) {
   if (!isoString) {
     return "—";
@@ -46,13 +70,14 @@ function formatDateTime(isoString) {
   });
 }
 
-function formatPickupWindow(availability) {
-  if (!availability?.startAt || !availability?.endAt) {
+function formatPickupWindow(transaction) {
+  const { startAt, endAt } = getPickupWindowBounds(transaction);
+  if (!startAt || !endAt) {
     return "Not specified";
   }
 
-  const start = new Date(availability.startAt);
-  const end = new Date(availability.endAt);
+  const start = new Date(startAt);
+  const end = new Date(endAt);
 
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
     return "Not specified";
@@ -81,7 +106,7 @@ function isPickupWindowOverdue(transaction) {
     return false;
   }
 
-  const endAt = transaction?.availability?.endAt;
+  const { endAt } = getPickupWindowBounds(transaction);
   if (!endAt) {
     return false;
   }
@@ -268,6 +293,9 @@ function TransactionDetailsContent({ currentUser, transactionId }) {
     );
   }
 
+  const snapshot = transaction.listingSnapshot || {};
+  const snapshotAttrs = snapshot.attributes || {};
+
   const statusKey = (transaction.status || "pending").toLowerCase();
   const statusLabel = STATUS_LABELS[statusKey] || transaction.status;
   const isConsumer = currentUser.id === transaction.consumerId;
@@ -275,17 +303,29 @@ function TransactionDetailsContent({ currentUser, transactionId }) {
   const isOverdue = isPickupWindowOverdue(transaction);
 
   const listingTitle =
+    snapshot.title ||
     transaction.listing?.title ||
     transaction.listingTitle ||
     `Food Package (${transaction.listingId})`;
 
   const pickupLocation =
+    snapshot.pickupLocation ||
+    snapshotAttrs.pickupLocation ||
     transaction.listing?.attributes?.pickupLocation ||
     transaction.pickupLocation ||
     "See business profile";
 
-  const dietaryTags = transaction.listing?.attributes?.dietaryTags || [];
-  const allergens = transaction.listing?.attributes?.allergens || [];
+  const dietaryTags =
+    snapshot.dietaryTags ||
+    snapshotAttrs.dietaryTags ||
+    transaction.listing?.attributes?.dietaryTags ||
+    [];
+
+  const allergens =
+    snapshot.allergens ||
+    snapshotAttrs.allergens ||
+    transaction.listing?.attributes?.allergens ||
+    [];
 
   const consumerName =
     transaction.consumer?.name ||
@@ -302,16 +342,26 @@ function TransactionDetailsContent({ currentUser, transactionId }) {
   const unitPriceKopeks =
     typeof transaction.unitPrice === "number"
       ? transaction.unitPrice
-      : transaction.quantity > 0
-        ? Math.round((transaction.totalPrice || 0) / transaction.quantity)
-        : 0;
+      : typeof snapshot.price === "number"
+        ? snapshot.price
+        : transaction.quantity > 0
+          ? Math.round((transaction.totalPrice || 0) / transaction.quantity)
+          : 0;
+
+  const originalTotalKopeks =
+    typeof transaction.originalTotalPrice === "number"
+      ? transaction.originalTotalPrice
+      : typeof (snapshot.originalPrice ?? snapshotAttrs.originalPrice) === "number"
+        ? (snapshot.originalPrice ?? snapshotAttrs.originalPrice) *
+          (Number(transaction.quantity) || 0)
+        : null;
 
   const savingsKopeks =
     typeof transaction.savings === "number"
       ? Math.max(0, transaction.savings)
-      : typeof transaction.originalTotalPrice === "number" &&
+      : typeof originalTotalKopeks === "number" &&
           typeof transaction.totalPrice === "number"
-        ? Math.max(0, transaction.originalTotalPrice - transaction.totalPrice)
+        ? Math.max(0, originalTotalKopeks - transaction.totalPrice)
         : 0;
 
   const historyEntries =
@@ -410,7 +460,7 @@ function TransactionDetailsContent({ currentUser, transactionId }) {
 
       {isOverdue && (
         <Message type="info">
-          The scheduled pickup window ({formatPickupWindow(transaction.availability)})
+          The scheduled pickup window ({formatPickupWindow(transaction)})
           has ended while this transaction is still{" "}
           <strong>{statusLabel}</strong>.
         </Message>
@@ -446,7 +496,7 @@ function TransactionDetailsContent({ currentUser, transactionId }) {
             </div>
             <div>
               <dt>Pickup Window</dt>
-              <dd>{formatPickupWindow(transaction.availability)}</dd>
+              <dd>{formatPickupWindow(transaction)}</dd>
             </div>
             <div>
               <dt>Pickup Location</dt>

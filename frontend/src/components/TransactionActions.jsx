@@ -3,12 +3,24 @@ import { updateTransactionStatus } from "../services/transactionApi";
 import ReasonModal from "./ReasonModal";
 import "./TransactionActions.css";
 
-function hasPickupWindowEnded(availability) {
-  if (!availability?.endAt) {
+function hasPickupWindowEnded(transaction) {
+  const snapshot = transaction?.listingSnapshot || {};
+  const snapshotAttrs = snapshot.attributes || {};
+  const availability = transaction?.availability || snapshot.availability || {};
+
+  const endAt =
+    snapshot.pickupEnd ||
+    snapshot.pickupWindowEnd ||
+    snapshot.endAt ||
+    snapshotAttrs.pickupEnd ||
+    availability.endAt ||
+    null;
+
+  if (!endAt) {
     return false;
   }
 
-  const endTimestamp = new Date(availability.endAt).getTime();
+  const endTimestamp = new Date(endAt).getTime();
   if (Number.isNaN(endTimestamp)) {
     return false;
   }
@@ -126,7 +138,7 @@ function getPermittedActions(transaction, currentUserId) {
       }
     ];
 
-    if (hasPickupWindowEnded(transaction.availability)) {
+    if (hasPickupWindowEnded(transaction)) {
       actions.push({
         nextStatus: "cancelled",
         label: "Cancel (Uncollected / No-Show)",

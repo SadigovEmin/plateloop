@@ -26,23 +26,58 @@ const TRANSITION_SUCCESS_LABELS = {
   cancelled: "Reservation cancelled and available capacity updated."
 };
 
+function getPickupWindowBounds(tx) {
+  const snapshot = tx?.listingSnapshot || {};
+  const snapshotAttrs = snapshot.attributes || {};
+  const availability = tx?.availability || snapshot.availability || {};
+
+  const startAt =
+    snapshot.pickupStart ||
+    snapshot.pickupWindowStart ||
+    snapshot.startAt ||
+    snapshotAttrs.pickupStart ||
+    availability.startAt ||
+    null;
+
+  const endAt =
+    snapshot.pickupEnd ||
+    snapshot.pickupWindowEnd ||
+    snapshot.endAt ||
+    snapshotAttrs.pickupEnd ||
+    availability.endAt ||
+    null;
+
+  return { startAt, endAt };
+}
+
 function getTransactionSavingsKopeks(tx) {
   if (typeof tx.savings === "number") {
     return Math.max(0, tx.savings);
   }
 
+  const snapshot = tx?.listingSnapshot || {};
+  const snapshotAttrs = snapshot.attributes || {};
+  const originalUnitPrice = snapshot.originalPrice ?? snapshotAttrs.originalPrice;
+
+  const originalTotalKopeks =
+    typeof tx.originalTotalPrice === "number"
+      ? tx.originalTotalPrice
+      : typeof originalUnitPrice === "number"
+        ? originalUnitPrice * (Number(tx.quantity) || 0)
+        : null;
+
   if (
-    typeof tx.originalTotalPrice === "number" &&
+    typeof originalTotalKopeks === "number" &&
     typeof tx.totalPrice === "number"
   ) {
-    return Math.max(0, tx.originalTotalPrice - tx.totalPrice);
+    return Math.max(0, originalTotalKopeks - tx.totalPrice);
   }
 
   return 0;
 }
 
 function isPickupWindowEnded(tx) {
-  const endAt = tx?.availability?.endAt;
+  const { endAt } = getPickupWindowBounds(tx);
   if (!endAt) {
     return false;
   }
@@ -213,14 +248,19 @@ function TransactionsContent({ currentUser }) {
       }
 
       if (searchQuery) {
+        const snapshot = tx.listingSnapshot || {};
+        const snapshotAttrs = snapshot.attributes || {};
         const haystack = [
           tx.id,
+          snapshot.title,
           tx.listing?.title,
           tx.listingTitle,
           tx.consumer?.name,
           tx.consumerName,
           tx.provider?.name,
           tx.providerName,
+          snapshot.pickupLocation,
+          snapshotAttrs.pickupLocation,
           tx.listing?.attributes?.pickupLocation,
           tx.pickupLocation
         ]
@@ -241,8 +281,12 @@ function TransactionsContent({ currentUser }) {
       }
 
       if (filters.sort === "pickup_soonest") {
-        const aStart = new Date(a.availability?.startAt || Number.MAX_SAFE_INTEGER);
-        const bStart = new Date(b.availability?.startAt || Number.MAX_SAFE_INTEGER);
+        const aStart = new Date(
+          getPickupWindowBounds(a).startAt || Number.MAX_SAFE_INTEGER
+        );
+        const bStart = new Date(
+          getPickupWindowBounds(b).startAt || Number.MAX_SAFE_INTEGER
+        );
         return aStart - bStart;
       }
 
@@ -318,7 +362,11 @@ function TransactionsContent({ currentUser }) {
       )}
 
       {!loading && !error && attentionCount > 0 && (
-        <div className="tx-attention-banner" role="region" aria-label="Pending actions">
+        <div
+          className="tx-attention-banner"
+          role="region"
+          aria-label="Pending actions"
+        >
           <div>
             <strong>
               {attentionCount}{" "}

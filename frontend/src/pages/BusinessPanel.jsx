@@ -1,8 +1,9 @@
+import AvailabilityForm from "../components/AvailabilityForm";
 import ListingForm from "../components/ListingForm";
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
-import { getMyListings } from "../services/listingApi";
+import { getMyListings, updateListing, archiveListing } from "../services/listingApi";
 import "./BusinessPanel.css";
 
 function BusinessPanel() {
@@ -31,6 +32,10 @@ function BusinessListings({ user }) {
   const [filter, setFilter] = useState("all");
   const [refresh, setRefresh] = useState(0);
   const [showForm, setShowForm] = useState(false);
+  const [editingListing, setEditingListing] = useState(null);
+  const [pickupListing, setPickupListing] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState("");
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
@@ -61,6 +66,52 @@ function BusinessListings({ user }) {
     };
   }, [user.id, refresh]);
 
+  function handlePickup(listing) {
+    setPickupListing(listing);
+    setSuccess("");
+    setActionError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleEdit(listing) {
+    setEditingListing(listing);
+    setShowForm(true);
+    setSuccess("");
+    setActionError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function changeStatus(listing, status) {
+    if (busy) return;
+
+    if (status === "archived") {
+      const confirmed = window.confirm(
+        "Are you sure you want to archive this listing?"
+      );
+
+      if (!confirmed) return;
+    }
+
+    try {
+      setBusy(true);
+      setActionError("");
+      setSuccess("");
+
+      if (status === "archived") {
+        await archiveListing(user.id, listing.id);
+      } else {
+        await updateListing(user.id, listing.id, { status });
+      }
+
+      setSuccess("Listing status updated successfully.");
+      handleRefresh();
+    } catch (err) {
+      setActionError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function handleRefresh() {
     setLoading(true);
     setError("");
@@ -89,7 +140,7 @@ function BusinessListings({ user }) {
       <p>Manage your food packages, {user.name}.</p>
 
       <div className="business-actions">
-        {!showForm && (
+        {!showForm && !pickupListing && (
           <button
             onClick={() => {
               setShowForm(true);
@@ -104,13 +155,37 @@ function BusinessListings({ user }) {
         </button>
       </div>
 
+      {pickupListing && (
+        <AvailabilityForm
+          key={pickupListing.id}
+          listing={pickupListing}
+          userId={user.id}
+          onCancel={() => setPickupListing(null)}
+          onSuccess={() => {
+            setPickupListing(null);
+            setSuccess("Pickup time saved successfully.");
+            handleRefresh();
+          }}
+        />
+      )}
+
       {showForm && (
         <ListingForm
+          key={editingListing?.id || "new"}
+          listing={editingListing}
           userId={user.id}
-          onCancel={() => setShowForm(false)}
+          onCancel={() => {
+            setShowForm(false);
+            setEditingListing(null);
+          }}
           onSuccess={() => {
             setShowForm(false);
-            setSuccess("Listing created successfully!");
+            setSuccess(
+              editingListing
+                ? "Listing updated successfully!"
+                : "Listing created successfully!"
+            );
+            setEditingListing(null);
             setFilter("all");
             handleRefresh();
           }}
@@ -118,6 +193,12 @@ function BusinessListings({ user }) {
       )}
 
       {success && <p role="status">{success}</p>}
+
+      {actionError && (
+        <p className="listing-error" role="alert">
+          {actionError}
+        </p>
+      )}
 
       {loading && <p>Loading listings...</p>}
 
@@ -194,6 +275,49 @@ function BusinessListings({ user }) {
                   <Link to={`/listings/${listing.id}`}>
                     View Details
                   </Link>
+                )}
+
+                {listing.status !== "archived" && (
+                  <div className="listing-management">
+                    <button
+                      disabled={busy || showForm || !!pickupListing}
+                      onClick={() => handlePickup(listing)}
+                    >
+                      Pickup Time
+                    </button>
+                    <button
+                      disabled={busy || showForm || !!pickupListing}
+                      onClick={() => handleEdit(listing)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      disabled={busy || showForm || !!pickupListing}
+                      onClick={() =>
+                        changeStatus(
+                          listing,
+                          listing.status === "active"
+                            ? "inactive"
+                            : "active"
+                        )
+                      }
+                    >
+                      {listing.status === "active"
+                        ? "Deactivate"
+                        : "Activate"}
+                    </button>
+
+                    <button
+                      className="archive-button"
+                      disabled={busy || showForm || !!pickupListing}
+                      onClick={() =>
+                        changeStatus(listing, "archived")
+                      }
+                    >
+                      Archive
+                    </button>
+                  </div>
                 )}
               </article>
             ))}

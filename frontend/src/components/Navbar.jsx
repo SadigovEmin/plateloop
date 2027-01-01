@@ -11,6 +11,9 @@ function Navbar() {
       <NavLink to="/">Home</NavLink>
       <NavLink to="/favorites">Favorites</NavLink>
       <NavLink to="/dashboard">Dashboard</NavLink>
+      {currentUser?.roles.includes("provider") && (
+        <NavLink to="/business">Business Panel</NavLink>
+      )}
       {currentUser && <NavLink to="/transactions">Transactions</NavLink>}
       {currentUser && <NavLink to="/profile">Profile</NavLink>}
     </nav>

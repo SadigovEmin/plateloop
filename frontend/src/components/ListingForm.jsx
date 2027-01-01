@@ -1,6 +1,6 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { getCategories } from "../services/api";
-import { createListing } from "../services/listingApi";
+import { createListing, updateListing } from "../services/listingApi";
 import "./ListingForm.css";
 
 const initialForm = {
@@ -15,8 +15,22 @@ const initialForm = {
   allergens: ""
 };
 
-function ListingForm({ userId, onSuccess, onCancel }) {
-  const [form, setForm] = useState(initialForm);
+function ListingForm({ userId, onSuccess, onCancel, listing }) {
+  const [form, setForm] = useState(() => {
+    if (!listing) return initialForm;
+
+    return {
+      title: listing.title,
+      description: listing.description,
+      categoryId: listing.categoryId,
+      originalPrice: listing.attributes.originalPrice / 100,
+      price: listing.price / 100,
+      quantity: listing.quantity,
+      pickupLocation: listing.attributes.pickupLocation || "",
+      dietaryTags: listing.attributes.dietaryTags?.join(", ") || "",
+      allergens: listing.attributes.allergens?.join(", ") || ""
+    };
+  });
   const [categories, setCategories] = useState([]);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -112,14 +126,14 @@ function ListingForm({ userId, onSuccess, onCancel }) {
       return;
     }
 
-    const listing = {
+    const payload = {
       title: form.title.trim(),
       description: form.description.trim(),
       categoryId: form.categoryId,
       price,
       quantity,
-      status: "active",
-      images: ["/images/food-rescue.svg"],
+      status: listing?.status || "active",
+      images: listing?.images || ["/images/food-rescue.svg"],
       attributes: {
         originalPrice,
         pickupLocation: form.pickupLocation.trim(),
@@ -132,7 +146,9 @@ function ListingForm({ userId, onSuccess, onCancel }) {
       setSubmitting(true);
       setError("");
 
-      const created = await createListing(userId, listing);
+      const created = listing
+        ? await updateListing(userId, listing.id, payload)
+        : await createListing(userId, payload);
 
       onSuccess(created);
     } catch (err) {
@@ -153,7 +169,7 @@ function ListingForm({ userId, onSuccess, onCancel }) {
 
   return (
     <form className="listing-form" onSubmit={handleSubmit}>
-      <h2>Create New Listing</h2>
+      <h2>{listing ? "Edit Listing" : "Create New Listing"}</h2>
 
       <label>
         Product Title
@@ -286,7 +302,7 @@ function ListingForm({ userId, onSuccess, onCancel }) {
           type="submit"
           disabled={submitting || loading || !categories.length}
         >
-          {submitting ? "Creating..." : "Create Listing"}
+          {submitting ? "Saving..." : listing ? "Save Changes" : "Create Listing"}
         </button>
 
         <button

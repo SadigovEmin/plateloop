@@ -99,3 +99,32 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+
+.listing-management {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.listing-management button {
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+
+.listing-management .archive-button {
+  background: #b91c1c;
+}
+
+.listing-management .archive-button:hover {
+  background: #991b1b;
+}
+
+.business-panel [role="status"] {
+  color: #166534;
+  background: #dcfce7;
+  padding: 12px;
+  border-radius: 8px;
+}

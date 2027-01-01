@@ -1,0 +1,67 @@
+﻿.availability-form {
+  max-width: 540px;
+  margin: 25px auto;
+  padding: 24px;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+
+.availability-form h2,
+.availability-form h3 {
+  color: #14532d;
+  text-align: center;
+  margin: 0;
+}
+
+.availability-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-weight: 600;
+}
+
+.availability-form input {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 15px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.availability-form input:focus {
+  outline: 2px solid #16a34a;
+}
+
+.availability-form input:read-only {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.availability-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.availability-actions button[type="button"] {
+  background: #64748b;
+}
+
+.availability-error {
+  padding: 12px;
+  background: #fee2e2;
+  color: #991b1b;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .availability-form {
+    padding: 15px;
+  }
+}

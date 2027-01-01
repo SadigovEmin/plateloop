@@ -1,3 +1,4 @@
+import ListingReviews from "../components/ListingReviews";
 import { useContext, useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { getProductById, API_URL } from "../services/api";
@@ -160,6 +161,8 @@ function ListingDetails() {
       </div>
 
       <ReservationForm listing={product} />
+
+      <ListingReviews key={product.id} listingId={product.id} />
     </>
   );
 }

@@ -16,6 +16,30 @@ const STATUS_LABELS = {
 
 const ACTIVE_STATUSES = new Set(["pending", "confirmed", "in_progress"]);
 
+function getPickupWindowBounds(transaction) {
+  const snapshot = transaction?.listingSnapshot || {};
+  const snapshotAttrs = snapshot.attributes || {};
+  const availability = transaction?.availability || snapshot.availability || {};
+
+  const startAt =
+    snapshot.pickupStart ||
+    snapshot.pickupWindowStart ||
+    snapshot.startAt ||
+    snapshotAttrs.pickupStart ||
+    availability.startAt ||
+    null;
+
+  const endAt =
+    snapshot.pickupEnd ||
+    snapshot.pickupWindowEnd ||
+    snapshot.endAt ||
+    snapshotAttrs.pickupEnd ||
+    availability.endAt ||
+    null;
+
+  return { startAt, endAt };
+}
+
 function formatDateTime(isoString) {
   if (!isoString) {
     return null;
@@ -35,13 +59,14 @@ function formatDateTime(isoString) {
   });
 }
 
-function formatPickupWindow(availability) {
-  if (!availability?.startAt || !availability?.endAt) {
+function formatPickupWindow(transaction) {
+  const { startAt, endAt } = getPickupWindowBounds(transaction);
+  if (!startAt || !endAt) {
     return null;
   }
 
-  const start = new Date(availability.startAt);
-  const end = new Date(availability.endAt);
+  const start = new Date(startAt);
+  const end = new Date(endAt);
 
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
     return null;
@@ -70,7 +95,7 @@ function isPickupWindowOverdue(transaction) {
     return false;
   }
 
-  const endAt = transaction?.availability?.endAt;
+  const { endAt } = getPickupWindowBounds(transaction);
   if (!endAt) {
     return false;
   }
@@ -88,6 +113,9 @@ function TransactionCard({ transaction, currentUserId, actions = null }) {
     return null;
   }
 
+  const snapshot = transaction.listingSnapshot || {};
+  const snapshotAttrs = snapshot.attributes || {};
+
   const isConsumerView = currentUserId === transaction.consumerId;
   const isProviderView = currentUserId === transaction.providerId;
 
@@ -96,16 +124,19 @@ function TransactionCard({ transaction, currentUserId, actions = null }) {
   const isOverdue = isPickupWindowOverdue(transaction);
 
   const listingTitle =
+    snapshot.title ||
     transaction.listing?.title ||
     transaction.listingTitle ||
     `Food Package (${transaction.listingId})`;
 
   const pickupLocation =
+    snapshot.pickupLocation ||
+    snapshotAttrs.pickupLocation ||
     transaction.listing?.attributes?.pickupLocation ||
     transaction.pickupLocation ||
     null;
 
-  const pickupWindow = formatPickupWindow(transaction.availability);
+  const pickupWindow = formatPickupWindow(transaction);
 
   const consumerName =
     transaction.consumer?.name ||

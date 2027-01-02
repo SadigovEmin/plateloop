@@ -12,6 +12,7 @@ import PublicProfile from "./pages/PublicProfile";
 import ListingDetails from "./pages/ListingDetails";
 import NotFound from "./pages/NotFound";
 import Navbar from "./components/Navbar";
+import TransactionDetails from "./pages/TransactionDetails";
 
 function App() {
   const {
@@ -64,6 +65,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/business" element={<BusinessPanel />} />
         <Route path="/transactions" element={<Transactions />} />
+        <Route path="/transactions/:id" element={<TransactionDetails />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/users/:userId" element={<PublicProfile />} />
         <Route path="*" element={<NotFound />} />
